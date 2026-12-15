@@ -67,7 +67,7 @@ Only the H2 driver is bundled; to use another database (e.g. PostgreSQL) add its
 DB_URL=jdbc:h2:file:./data/person_db DB_USERNAME=admin DB_PASSWORD=secret ./mvnw spring-boot:run
 
 # Docker
-docker run -d --name vaadin-crud -p 8080:8080 --env-file .env hendisantika/spring-boot-vaadin-crud
+docker run -d --name vaadin-crud -p 8080:8080 --env-file .env hendisantika/spring-boot-vaadin-crud:<run number>
 ```
 
 **Dev server:** the deploy job starts the container with `--env-file ~/vaadin-crud/.env` (created empty on the first
@@ -75,8 +75,9 @@ deploy). To change the database, edit that file on the server and restart the co
 
 ```shell
 nano ~/vaadin-crud/.env          # set DB_URL / DB_USERNAME / DB_PASSWORD
+IMAGE=$(docker inspect -f '{{.Config.Image}}' vaadin-crud)   # currently deployed run-number tag
 docker rm -f vaadin-crud && docker run -d --name vaadin-crud --restart unless-stopped \
-  --env-file ~/vaadin-crud/.env -p 8090:8080 hendisantika/spring-boot-vaadin-crud:latest
+  --env-file ~/vaadin-crud/.env -p 8090:8080 "$IMAGE"
 ```
 
 The values are kept on the server, so later deploys keep using them.
@@ -101,11 +102,13 @@ The `Dockerfile` packages the jar built above on top of `eclipse-temurin:25-jre-
 
 ```shell
 ./mvnw clean package
-docker build -t hendisantika/spring-boot-vaadin-crud .
-docker run -d --name vaadin-crud -p 8080:8080 hendisantika/spring-boot-vaadin-crud
+docker build -t hendisantika/spring-boot-vaadin-crud:local .
+docker run -d --name vaadin-crud -p 8080:8080 hendisantika/spring-boot-vaadin-crud:local
 ```
 
-Published images: `hendisantika/spring-boot-vaadin-crud:<github run number>` and `:latest`.
+Published images are tagged **only** with the GitHub Actions run number (no `latest`):
+`hendisantika/spring-boot-vaadin-crud:<github run number>`. To roll back on the dev server, start an older run number
+instead, e.g. `hendisantika/spring-boot-vaadin-crud:2`.
 
 ### CI/CD (GitHub Actions)
 

@@ -86,9 +86,7 @@ jobs:
           context: .
           platforms: linux/amd64
           push: ${{ steps.secrets.outputs.can_push == 'true' }}
-          tags: |
-            ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
-            ${{ env.IMAGE_NAME }}:latest
+          tags: ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
 
   deploy:
     name: Deploy to dev server
