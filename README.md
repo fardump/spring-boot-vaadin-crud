@@ -3,8 +3,7 @@
 Vaadin is a Java framework that simplifies front-end development by providing a rich set of reusable UI components and
 layouts. In this Spring Boot and Vaadin tutorial, we will explore the process of developing a basic CRUD application.
 
-[![Java CI with Maven](https://github.com/hendisantika/spring-boot-vaadin-crud/actions/workflows/maven.yml/badge.svg)](https://github.com/hendisantika/spring-boot-vaadin-crud/actions/workflows/maven.yml)
-[![Build, Push & Deploy](https://github.com/hendisantika/spring-boot-vaadin-crud/actions/workflows/deploy.yml/badge.svg)](https://github.com/hendisantika/spring-boot-vaadin-crud/actions/workflows/deploy.yml)
+[![CI/CD](https://github.com/hendisantika/spring-boot-vaadin-crud/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/hendisantika/spring-boot-vaadin-crud/actions/workflows/ci-cd.yml)
 
 ### Tech Stack
 
@@ -75,10 +74,12 @@ Published images: `hendisantika/spring-boot-vaadin-crud:<github run number>` and
 
 ### CI/CD (GitHub Actions)
 
-| Workflow                               | Trigger                       | What it does                                                                  |
-|----------------------------------------|-------------------------------|-------------------------------------------------------------------------------|
-| `.github/workflows/maven.yml`          | push & pull request to `main` | Build & test with JDK 25                                                      |
-| `.github/workflows/deploy.yml`         | push to `main`, manual        | Build jar, build & push Docker image, deploy container to the dev server      |
+All CI/CD lives in a single workflow, `.github/workflows/ci-cd.yml`:
+
+| Event                     | Build & test (JDK 25) | Dependency graph | Docker image   | Deploy to dev server |
+|---------------------------|-----------------------|------------------|----------------|----------------------|
+| Pull request to `main`    | ✅                     | –                | build only     | –                    |
+| Push to `main` / manual   | ✅                     | ✅                | build & push   | ✅                    |
 
 The image is tagged with `github.run_number`. The deploy job pulls that tag on the server and (re)starts the
 `vaadin-crud` container on port `8090`, then runs a health check.
