@@ -18,7 +18,7 @@ env:
   IMAGE_NAME: fardump/spring-boot-vaadin-crud
   IMAGE_TAG: ${{ github.run_number }}
   CONTAINER_NAME: farkhan-vaadin-crud
-  APP_PORT: 8090
+  APP_PORT: 8092
 
 jobs:
   build:
