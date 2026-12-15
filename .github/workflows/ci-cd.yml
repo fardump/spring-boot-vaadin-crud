@@ -109,9 +109,14 @@ jobs:
           # shellcheck disable=SC2087
           ssh -i ~/.ssh/id_deploy -p "${{ secrets.SSH_PORT }}" "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" bash -s <<EOF
           set -e
+          # Runtime config (DB_URL, DB_USERNAME, DB_PASSWORD, ...) lives on the server, see .env.example
+          mkdir -p \$HOME/${CONTAINER_NAME}
+          touch \$HOME/${CONTAINER_NAME}/.env
+          chmod 600 \$HOME/${CONTAINER_NAME}/.env
           docker pull ${IMAGE_NAME}:${IMAGE_TAG}
           docker rm -f ${CONTAINER_NAME} 2>/dev/null || true
           docker run -d --name ${CONTAINER_NAME} --restart unless-stopped \
+            --env-file \$HOME/${CONTAINER_NAME}/.env \
             -p ${APP_PORT}:8080 ${IMAGE_NAME}:${IMAGE_TAG}
           docker image prune -f
           EOF

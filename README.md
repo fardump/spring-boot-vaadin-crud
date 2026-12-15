@@ -44,7 +44,42 @@ Requirements: **JDK 25** (Maven is provided by the wrapper; Node.js is downloade
 3. Run the application in development mode: `./mvnw clean spring-boot:run`
 4. Open your favorite browser: http://localhost:8080
 
-The H2 database lives in memory, so data is reset on every restart (4 sample persons are inserted at startup).
+By default the H2 database lives in memory, so data is reset on every restart (4 sample persons are inserted at
+startup). See [Configuration](#configuration-environment-variables) to use another database.
+
+### Configuration (environment variables)
+
+The database connection is configured through environment variables, so anyone running the service can change it
+without touching the code (see [`.env.example`](.env.example)):
+
+| Variable      | Default                  | Description                                                        |
+|---------------|--------------------------|--------------------------------------------------------------------|
+| `DB_URL`      | `jdbc:h2:mem:person_db`  | JDBC URL (driver & dialect are detected from it)                   |
+| `DB_USERNAME` | `sa`                     | Database username                                                  |
+| `DB_PASSWORD` | *(empty)*                | Database password                                                  |
+| `DB_DDL_AUTO` | `update`                 | Hibernate schema mode: `update`, `create`, `validate`, `none`, ... |
+| `DB_SHOW_SQL` | `true`                   | Log SQL statements                                                 |
+
+Only the H2 driver is bundled; to use another database (e.g. PostgreSQL) add its JDBC driver to `pom.xml`.
+
+```shell
+# Local
+DB_URL=jdbc:h2:file:./data/person_db DB_USERNAME=admin DB_PASSWORD=secret ./mvnw spring-boot:run
+
+# Docker
+docker run -d --name vaadin-crud -p 8080:8080 --env-file .env hendisantika/spring-boot-vaadin-crud
+```
+
+**Dev server:** the deploy job starts the container with `--env-file ~/vaadin-crud/.env` (created empty on the first
+deploy). To change the database, edit that file on the server and restart the container:
+
+```shell
+nano ~/vaadin-crud/.env          # set DB_URL / DB_USERNAME / DB_PASSWORD
+docker rm -f vaadin-crud && docker run -d --name vaadin-crud --restart unless-stopped \
+  --env-file ~/vaadin-crud/.env -p 8090:8080 hendisantika/spring-boot-vaadin-crud:latest
+```
+
+The values are kept on the server, so later deploys keep using them.
 
 ### Build & Test
 
@@ -82,7 +117,7 @@ All CI/CD lives in a single workflow, `.github/workflows/ci-cd.yml`:
 | Push to `main` / manual   | ✅                     | ✅                | build & push   | ✅                    |
 
 The image is tagged with `github.run_number`. The deploy job pulls that tag on the server and (re)starts the
-`vaadin-crud` container on port `8090`, then runs a health check.
+`vaadin-crud` container on port `8090` with the server-side `~/vaadin-crud/.env` file, then runs a health check.
 
 Required repository secrets (*Settings → Secrets and variables → Actions*):
 
