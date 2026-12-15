@@ -6,7 +6,6 @@ import jakarta.persistence.Id;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.springframework.stereotype.Component;
 
 /**
  * Created by IntelliJ IDEA.
@@ -18,7 +17,6 @@ import org.springframework.stereotype.Component;
  * Time: 17.49
  * To change this template use File | Settings | File Templates.
  */
-@Component
 @Entity
 @Data
 @AllArgsConstructor
