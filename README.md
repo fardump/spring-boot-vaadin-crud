@@ -55,8 +55,8 @@ without touching the code (see [`.env.example`](.env.example)):
 | Variable      | Default                  | Description                                                        |
 |---------------|--------------------------|--------------------------------------------------------------------|
 | `DB_URL`      | `jdbc:h2:mem:person_db`  | JDBC URL (driver & dialect are detected from it)                   |
-| `DB_USERNAME` | `sa`                     | Database username                                                  |
-| `DB_PASSWORD` | *(empty)*                | Database password                                                  |
+| `DB_USERNAME` | `yu71`                   | Database username                                                  |
+| `DB_PASSWORD` | `53cret`                 | Database password                                                  |
 | `DB_DDL_AUTO` | `update`                 | Hibernate schema mode: `update`, `create`, `validate`, `none`, ... |
 | `DB_SHOW_SQL` | `true`                   | Log SQL statements                                                 |
 
